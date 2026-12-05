@@ -280,7 +280,7 @@ and ISP tuning in [docs/tuning.md](docs/tuning.md).
 | `tools/camera_isp_sdk/` | The `camera-isp-sdk` tool (Python standard library only) |
 | `include/` | Headers for overlay fragments |
 | `docs/` | Architecture, how-tos and references |
-| `journal/` | Bring-up journals (Turkish), one dated file per session; [IMX477 on a Gemstone O1](journal/2026-12-05-imx477-gemstone-o1.md) |
+| `journal/` | Bring-up journals, one dated file per session; [IMX477 on a Gemstone O1](journal/2026-12-05-imx477-gemstone-o1.md) |
 | `Taskfile.yml` | Build tasks; `gst/` and `tools/` add their own (`gst:test`, `gst:check-patch`, `tools:test`) |
 | `Dockerfile`, `distrobox.ini`, `devbox.json`, `.distrobox/` | The build environment of `task box`, also used by CI |
 

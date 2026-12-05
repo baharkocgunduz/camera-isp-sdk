@@ -55,7 +55,7 @@ sudo bash -c 'source /opt/t3-edgeai-env; camera-isp-sdk setup && camera-isp-sdk 
 ffplay -fflags nobuffer -flags low_delay tcp://<board-ip>:5000   # on the computer
 ```
 
-A full walkthrough in Turkish is in
+A full step-by-step walkthrough is in
 [journal/2026-12-05-imx477-gemstone-o1.md](../../journal/2026-12-05-imx477-gemstone-o1.md).
 
 ## Frame rate
