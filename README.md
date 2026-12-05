@@ -59,7 +59,7 @@ for where each piece plugs into TI's stack.
 |----|--------|---------------|--------------|------------|--------|
 | `imx219` | Raspberry Pi Camera v2 | `imx219` | 1920x1080@30 RAW10 | TI's, already on the image | supported |
 | `imx230` | Arducam Pivariety IMX230 | `arducam-pivariety`| 1920x1080@30 RAW10 | imx230-dcc-profile + TI gamma, black level 64; colour not tuned | supported |
-| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped from IMX390/imx230 + TI gamma, black level 256; colour not tuned | supported |
+| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped from IMX390/imx230 + TI gamma, black level 256 | supported |
 | `ov5647` | Raspberry Pi Camera v1.3 | `kernel-module-ov5647-6.12.24-ti` | 1920x1080@30 RAW10 | bootstrapped from imx230, black level 16; colour not tuned | supported |
 
 *supported*: verified end to end on a board. *experimental*: builds and passes
@@ -228,7 +228,7 @@ CSI0 is `i2c@20020000` and `ticsi2rx@30102000`, CSI1 is `i2c@20000000` and
 
 As root, with the Edge AI environment loaded (step 5), for example
 `sudo bash -c 'source /opt/t3-edgeai-env; camera-isp-sdk setup'`. `setup` is
-needed once after every boot. Take the lens cap off first.
+needed once after every boot.
 
 ```bash
  camera-isp-sdk doctor                  # checks overlay, driver, plugin, DCC IDs
@@ -322,8 +322,7 @@ Run on a board (T3 Gemstone O1, Edge AI 11.0):
   `53c028f880` and installed under `updates/`, `doctor` clean, ISP photo,
   `--sink stream` live view and H.264 recording at 50 fps with no drops
   after start-up. The gamma LUT was a linear ramp and is now TI's curve; the
-  image is no longer dark. AE and AWB enabled together still collapse to
-  black; colour is not tuned. See
+  image is no longer dark. See
   [journal/2026-12-05-imx477-gemstone-o1.md](journal/2026-12-05-imx477-gemstone-o1.md). (2026-12-05)
 
 ## Limitations

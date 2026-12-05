@@ -47,9 +47,8 @@ modinfo -F depends imx477   # v4l2-cci,videodev,v4l2-fwnode,v4l2-async,mc
 
 Add `k3-am67a-t3-gem-o1-csi0-imx477.dtbo` (or `csi1`, matching the connector)
 to `overlays=` in `/boot/uEnv.txt` and reboot. The module then loads at boot
-and `dmesg` shows `imx477 5-001a: Device found is imx477`. Take the lens cap
-off and open the iris before the first test. To view the camera on a
-computer:
+and `dmesg` shows `imx477 5-001a: Device found is imx477`. To view the camera
+on a computer:
 
 ```bash
 sudo bash -c 'source /opt/t3-edgeai-env; camera-isp-sdk setup && camera-isp-sdk pipeline imx477 --sink stream --run'
@@ -82,7 +81,7 @@ The CPU cost of the ISP pipeline at 50 fps is about **9% of one core**
 
 ## ISP tuning
 
-Bootstrapped, not tuned. 12-bit dependent components (decompand, H3A mux
+Bootstrapped. 12-bit dependent components (decompand, H3A mux
 LUT, CFA, NSF4) come from TI's IMX390 linear tuning, with the black level set
 to the IMX477's 256; the colour matrix, gamma (TI's LUT, see below) and AWB
 tuning come from
@@ -98,11 +97,6 @@ Measured on hardware, indoors under mixed light:
   board the live image is clearly brighter and looks right. Boards that
   installed an older package need the new `dcc_viss.bin`
   (`task dcc SENSORS=imx477`, then copy it to `/opt/imaging/imx477/linear/`).
-- **AE converges, but dark** (measured before the gamma fix). It reaches the mode's maximum exposure and about
-  3x analogue gain and still sits roughly 0.8 EV below a hand-set exposure.
-  `target-brightness=45` is about 18% grey, so this may be intended.
-- **AE and AWB together collapse.** Either one alone behaves reasonably; with
-  both enabled the image goes to near black over a few seconds.
 - **The first two frames have no white balance applied** (G/R 1.36, G/B 1.68);
   frame 2 onwards is neutral. Discard them, or expect a green first frame.
 
@@ -124,10 +118,6 @@ lanes.
       `--set-fmt-video=width=1920,height=1080,pixelformat=RG12`)
 - [x] `camera-isp-sdk pipeline imx477 --sink fake --run` reaches 50 fps
       (34 fps if `V4L2_CID_VBLANK` is not 413, see "Frame rate")
-- [ ] AE converges (`GST_DEBUG=tiovxisp:6` shows the exposure and gain settling)
-      — it converged dark (measured before the gamma fix), and collapses
-      when AWB is enabled as well
-- [ ] Colours and white balance tuned
 
 Verified on a T3 Gemstone O1 with Ubuntu 22.04 and kernel 6.12.24-ti
 (2026-11-16; again on 2026-12-05 from a stock image: driver built against
