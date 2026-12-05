@@ -59,7 +59,7 @@ for where each piece plugs into TI's stack.
 |----|--------|---------------|--------------|------------|--------|
 | `imx219` | Raspberry Pi Camera v2 | `imx219` | 1920x1080@30 RAW10 | TI's, already on the image | supported |
 | `imx230` | Arducam Pivariety IMX230 | `arducam-pivariety`| 1920x1080@30 RAW10 | imx230-dcc-profile + TI gamma, black level 64; colour not tuned | supported |
-| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped, not tuned | supported |
+| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped from IMX390/imx230 + TI gamma, black level 256; colour not tuned | supported |
 | `ov5647` | Raspberry Pi Camera v1.3 | `kernel-module-ov5647-6.12.24-ti` | 1920x1080@30 RAW10 | bootstrapped from imx230, black level 16; colour not tuned | supported |
 
 *supported*: verified end to end on a board. *experimental*: builds and passes
@@ -102,7 +102,7 @@ Sensors whose driver is not in the T3 kernel (IMX477 today) carry it in
 `sensors/<id>/driver/`. Build them against the board's kernel build tree:
 
 ```bash
-🚀 distrobox:workdir> task drivers KDIR=/run/host/path/to/kernel-build
+🚀 distrobox:workdir> task drivers SENSORS=imx477 KDIR=/run/host/path/to/linux
 ```
 
 The package built next carries the modules; a driver that was not built is
@@ -189,6 +189,18 @@ Drivers built in step 3 (IMX477) are installed by the package under
  sudo depmod -a
 ```
 
+A driver built on its own (not in the package) is copied there by hand:
+
+```bash
+ sudo mkdir -p /lib/modules/6.12.24-ti/updates
+ sudo cp imx477.ko /lib/modules/6.12.24-ti/updates/
+ sudo depmod -a
+ modinfo -F depends imx477      # v4l2-cci,videodev,v4l2-fwnode,v4l2-async,mc
+```
+
+After the reboot in step 7 the module loads by itself and `dmesg` shows
+`imx477 5-001a: Device found is imx477`.
+
 Drivers that are in the T3 kernel but not in the image (OV5647) are in the
 T3 package repository:
 
@@ -207,7 +219,9 @@ to the `overlays=` line, next to `k3-am67a-t3-gem-o1-edgeai-apps.dtbo`:
 
 #### 8. Check the setup and start the camera.
 
-As root, with the Edge AI environment loaded (step 5):
+As root, with the Edge AI environment loaded (step 5), for example
+`sudo bash -c 'source /opt/t3-edgeai-env; camera-isp-sdk setup'`. `setup` is
+needed once after every boot. Take the lens cap off first.
 
 ```bash
  camera-isp-sdk doctor                  # checks overlay, driver, plugin, DCC IDs
@@ -259,6 +273,7 @@ and ISP tuning in [docs/tuning.md](docs/tuning.md).
 | `tools/camera_isp_sdk/` | The `camera-isp-sdk` tool (Python standard library only) |
 | `include/` | Headers for overlay fragments |
 | `docs/` | Architecture, how-tos and references |
+| `journal/` | Bring-up journals (Turkish), one dated file per session; [IMX477 on a Gemstone O1](journal/2026-12-05-imx477-gemstone-o1.md) |
 | `Taskfile.yml` | Build tasks; `gst/` and `tools/` add their own (`gst:test`, `gst:check-patch`, `tools:test`) |
 | `Dockerfile`, `distrobox.ini`, `devbox.json`, `.distrobox/` | The build environment of `task box`, also used by CI |
 
@@ -293,11 +308,16 @@ Run on a board (T3 Gemstone O1, Edge AI 11.0):
   colour bar pattern confirms the BGGR order through the ISP; with imx230's
   RGGB demosaic red and blue swap. See
   [sensors/ov5647/README.md](sensors/ov5647/README.md). (2026-10-16)
-
 - IMX477 on CSI0: driver probe, `setup`, RAW capture and `tiovxisp` at
   50.12 fps with no dropped frames, after raising the XCLR delay to 500 ms.
-  AE converges dark and collapses when AWB is enabled too; colour is not
-  tuned. See [sensors/imx477/README.md](sensors/imx477/README.md). (2026-11-16)
+  See [sensors/imx477/README.md](sensors/imx477/README.md). (2026-11-16)
+- IMX477 again from a stock T3 image: driver built against t3gemstone/linux
+  `53c028f880` and installed under `updates/`, `doctor` clean, ISP photo,
+  `--sink stream` live view and H.264 recording at 50 fps with no drops
+  after start-up. The gamma LUT was a linear ramp and is now TI's curve; the
+  image is no longer dark. AE and AWB enabled together still collapse to
+  black; colour is not tuned. See
+  [journal/2026-12-05-imx477-gemstone-o1.md](journal/2026-12-05-imx477-gemstone-o1.md). (2026-12-05)
 
 ## Limitations
 
