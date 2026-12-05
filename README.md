@@ -59,7 +59,7 @@ for where each piece plugs into TI's stack.
 |----|--------|---------------|--------------|------------|--------|
 | `imx219` | Raspberry Pi Camera v2 | `imx219` | 1920x1080@30 RAW10 | TI's, already on the image | supported |
 | `imx230` | Arducam Pivariety IMX230 | `arducam-pivariety`| 1920x1080@30 RAW10 | imx230-dcc-profile + TI gamma, black level 64; colour not tuned | supported |
-| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped, not tuned | experimental |
+| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped, not tuned | supported |
 | `ov5647` | Raspberry Pi Camera v1.3 | `kernel-module-ov5647-6.12.24-ti` | 1920x1080@30 RAW10 | bootstrapped from imx230, black level 16; colour not tuned | supported |
 
 *supported*: verified end to end on a board. *experimental*: builds and passes
@@ -107,6 +107,29 @@ Sensors whose driver is not in the T3 kernel (IMX477 today) carry it in
 
 The package built next carries the modules; a driver that was not built is
 left out of it.
+
+> [!IMPORTANT]
+> The T3 image has no `imx477` module, no `kernel-module-imx477` package and
+> no kernel headers (`/lib/modules/6.12.24-ti/build` is missing), and the CI
+> package is built without `KDIR`, so **it does not contain `imx477.ko`**.
+> Without this step the IMX477 overlay loads but no sensor appears in
+> `media-ctl -p` (0 links).
+
+`KDIR` is a T3 6.12.24-ti kernel tree prepared with the board's own config.
+The T3 kernel has `CONFIG_MODVERSIONS` and `CONFIG_MODULE_SIG` off, so a tree
+at the same version with `modules_prepare` is enough:
+
+```bash
+# on the host, outside the box: the board's config
+ssh gemstone@<board-ip> 'zcat /proc/config.gz' > config-6.12.24-ti
+# in the kernel tree (the source the image was built from)
+cp config-6.12.24-ti .config
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig modules_prepare
+```
+
+Check that the module matches the board before installing it:
+`modinfo -F vermagic imx477.ko` must equal the `vermagic` of a module on the
+board, for example `modinfo -F vermagic imx219` there.
 
 #### 4. Build the package.
 
@@ -250,7 +273,10 @@ Run on a board (T3 Gemstone O1, Edge AI 11.0):
   RGGB demosaic red and blue swap. See
   [sensors/ov5647/README.md](sensors/ov5647/README.md). (2026-10-16)
 
-Not yet run on a board: IMX477, which stays *experimental*.
+- IMX477 on CSI0: driver probe, `setup`, RAW capture and `tiovxisp` at
+  50.12 fps with no dropped frames, after raising the XCLR delay to 500 ms.
+  AE converges dark and collapses when AWB is enabled too; colour is not
+  tuned. See [sensors/imx477/README.md](sensors/imx477/README.md). (2026-11-16)
 
 ## Limitations
 

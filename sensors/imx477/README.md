@@ -40,9 +40,11 @@ the 2028x1520 mode uses upstream), which gives
     pixel_rate / (line_length * frame_length) = 840e6 / (11252 * 2197) = 34 fps
 
 The 50 fps the mode is named for needs `V4L2_CID_VBLANK` set to **413**
-(frame length 1493). `camera-isp-sdk setup` does not write it, so the pipeline
-runs at 34 fps out of the box. Setting the control by hand gives a measured
-**50.12 fps with no dropped frames**:
+(frame length 1493). `sensor.conf` has `vblank=413` and `camera-isp-sdk setup`
+writes it after setting the format (setting the format resets it to the
+driver's default). If `pipeline --sink fake` still shows 34 fps, the control
+was reset after `setup` (for example by another `media-ctl` call); set it by
+hand. Doing so gives a measured **50.12 fps with no dropped frames**:
 
 ```bash
 v4l2-ctl -d /dev/v4l-imx477-subdev0 --set-ctrl=vertical_blanking=413
@@ -91,7 +93,7 @@ lanes.
       (set the format first, `setup` does not write it to the video node:
       `--set-fmt-video=width=1920,height=1080,pixelformat=RG12`)
 - [x] `camera-isp-sdk pipeline imx477 --sink fake --run` reaches 50 fps
-      (34 fps until `V4L2_CID_VBLANK` is set to 413, see "Frame rate")
+      (34 fps if `V4L2_CID_VBLANK` is not 413, see "Frame rate")
 - [ ] AE converges (`GST_DEBUG=tiovxisp:6` shows the exposure and gain settling)
       — it converges dark, and collapses when AWB is enabled as well
 - [ ] Colours and white balance tuned
