@@ -115,21 +115,27 @@ left out of it.
 > Without this step the IMX477 overlay loads but no sensor appears in
 > `media-ctl -p` (0 links).
 
-`KDIR` is a T3 6.12.24-ti kernel tree prepared with the board's own config.
-The T3 kernel has `CONFIG_MODVERSIONS` and `CONFIG_MODULE_SIG` off, so a tree
-at the same version with `modules_prepare` is enough:
+`KDIR` is a built T3 kernel tree: [t3gemstone/linux](https://github.com/t3gemstone/linux)
+at the commit in the board's kernel package version (`6.12.24+git1317499+53c028f880`
+→ `53c028f880`), configured with `t3_gem_o1_defconfig` and `LOCALVERSION=-ti`.
+`modules_prepare` alone is not enough: without `Module.symvers` modpost stops
+with "undefined!" symbols (and `KBUILD_MODPOST_WARN=1` leaves the module's
+`depends` empty, so `modprobe` does not load `v4l2-cci`). Build the kernel
+once (about 40 minutes); the build needs `cpio` (`CONFIG_IKHEADERS`):
 
 ```bash
-# on the host, outside the box: the board's config
-ssh gemstone@<board-ip> 'zcat /proc/config.gz' > config-6.12.24-ti
-# in the kernel tree (the source the image was built from)
-cp config-6.12.24-ti .config
-make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig modules_prepare
+git init linux && cd linux
+git remote add origin https://github.com/t3gemstone/linux.git
+git fetch --depth 1 origin 53c028f880c20d76b8f313e1b55a094bcfc8deec && git checkout FETCH_HEAD
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LOCALVERSION=-ti t3_gem_o1_defconfig
+make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LOCALVERSION=-ti Image modules
 ```
 
 Check that the module matches the board before installing it:
 `modinfo -F vermagic imx477.ko` must equal the `vermagic` of a module on the
-board, for example `modinfo -F vermagic imx219` there.
+board, for example `modinfo -F vermagic imx219` there
+(`6.12.24-ti SMP preempt_rt mod_unload aarch64`), and `modinfo -F depends`
+must list `v4l2-cci,videodev,v4l2-fwnode,v4l2-async,mc`.
 
 #### 4. Build the package.
 
