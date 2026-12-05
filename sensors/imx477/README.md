@@ -32,6 +32,33 @@ task drivers SENSORS=imx477 KDIR=/path/to/kernel-build
 If capture shows corrupted first lines, the sensor's embedded data output
 (register `0xbcf1`) is the first thing to look at.
 
+## Installing on a T3 Gemstone O1
+
+The T3 image has no `imx477` module and the T3 package repository has no
+`kernel-module-imx477`. Build it on a computer (README step 3, `task drivers`)
+and install it on the board:
+
+```bash
+sudo mkdir -p /lib/modules/6.12.24-ti/updates
+sudo cp imx477.ko /lib/modules/6.12.24-ti/updates/
+sudo depmod -a
+modinfo -F depends imx477   # v4l2-cci,videodev,v4l2-fwnode,v4l2-async,mc
+```
+
+Add `k3-am67a-t3-gem-o1-csi0-imx477.dtbo` (or `csi1`, matching the connector)
+to `overlays=` in `/boot/uEnv.txt` and reboot. The module then loads at boot
+and `dmesg` shows `imx477 5-001a: Device found is imx477`. Take the lens cap
+off and open the iris before the first test. To view the camera on a
+computer:
+
+```bash
+sudo bash -c 'source /opt/t3-edgeai-env; camera-isp-sdk setup && camera-isp-sdk pipeline imx477 --sink stream --run'
+ffplay -fflags nobuffer -flags low_delay tcp://<board-ip>:5000   # on the computer
+```
+
+A full walkthrough in Turkish is in
+[journal/2026-12-05-imx477-gemstone-o1.md](../../journal/2026-12-05-imx477-gemstone-o1.md).
+
 ## Frame rate
 
 The driver's `frm_length_default` for this mode is 2197 lines (the same value
@@ -98,4 +125,7 @@ lanes.
       — it converges dark, and collapses when AWB is enabled as well
 - [ ] Colours and white balance tuned
 
-Verified on a T3 Gemstone O1 with Ubuntu 22.04 and kernel 6.12.24-ti.
+Verified on a T3 Gemstone O1 with Ubuntu 22.04 and kernel 6.12.24-ti
+(2026-11-16; again on 2026-12-05 from a stock image: driver built against
+t3gemstone/linux `53c028f880`, installed under `updates/`, ISP photo and
+`--sink stream` live view).
