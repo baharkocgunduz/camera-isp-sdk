@@ -209,7 +209,16 @@ As root, with the Edge AI environment loaded (step 5):
  camera-isp-sdk pipeline imx477 --run   # camera -> ISP -> HDMI/DSI display
  camera-isp-sdk pipeline imx477 --sink jpeg --output photo.jpg --run
  camera-isp-sdk pipeline imx477 --sink h264 --frames 300 --run
+ camera-isp-sdk pipeline imx477 --sink stream --run   # H.264 over TCP, port 5000
  camera-isp-sdk pipeline imx477         # print the gst-launch-1.0 command instead
+```
+
+To watch the camera on a computer without a display on the board, run the
+`--sink stream` pipeline and connect from the computer (the computer opens
+the connection, so its firewall does not block it):
+
+```bash
+ffplay -fflags nobuffer -flags low_delay tcp://192.168.7.2:5000   # board over USB-C
 ```
 
 ## Adding a sensor
