@@ -164,11 +164,12 @@ shell; without it the hardware accelerators do not work.
 
 ```bash
  sudo apt install t3-edgeai-dev
- sudo su
- source /opt/t3-edgeai-env
- tar -C / -xzf camera-isp-sdk-0.1.0-t3-gem-o1.tar.gz
- /usr/share/camera-isp-sdk/gst/build.sh
+ sudo tar -C / -xzf camera-isp-sdk-0.1.0-t3-gem-o1.tar.gz
+ sudo bash -c 'source /opt/t3-edgeai-env; /usr/share/camera-isp-sdk/gst/build.sh'
 ```
+
+Run the commands one at a time: pasted after `sudo su`, the following lines
+are read by the password prompt.
 
 The stock plugin is kept and can be restored with `--restore`. Run
 `build.sh` again after installing a package with a new plugin patch;
@@ -216,6 +217,12 @@ to the `overlays=` line, next to `k3-am67a-t3-gem-o1-edgeai-apps.dtbo`:
 ```bash
  sudo nano /boot/uEnv.txt && sudo reboot
 ```
+
+CSI0 is the connector farther from the Ethernet jack, CSI1 the closer one
+(shared with DSI0). The overlay must match the connector the cable is on;
+`sudo dmesg | grep sensor@` shows which port the sensor node is on:
+CSI0 is `i2c@20020000` and `ticsi2rx@30102000`, CSI1 is `i2c@20000000` and
+`ticsi2rx@30122000`.
 
 #### 8. Check the setup and start the camera.
 

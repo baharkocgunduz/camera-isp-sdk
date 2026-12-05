@@ -84,7 +84,8 @@ The CPU cost of the ISP pipeline at 50 fps is about **9% of one core**
 
 Bootstrapped, not tuned. 12-bit dependent components (decompand, H3A mux
 LUT, CFA, NSF4) come from TI's IMX390 linear tuning, with the black level set
-to the IMX477's 256; the colour matrix, gamma and AWB tuning come from
+to the IMX477's 256; the colour matrix, gamma (TI's LUT, see below) and AWB
+tuning come from
 `imx230`.
 
 Measured on hardware, indoors under mixed light:
@@ -124,7 +125,8 @@ lanes.
 - [x] `camera-isp-sdk pipeline imx477 --sink fake --run` reaches 50 fps
       (34 fps if `V4L2_CID_VBLANK` is not 413, see "Frame rate")
 - [ ] AE converges (`GST_DEBUG=tiovxisp:6` shows the exposure and gain settling)
-      — it converges dark, and collapses when AWB is enabled as well
+      — it converged dark (measured before the gamma fix), and collapses
+      when AWB is enabled as well
 - [ ] Colours and white balance tuned
 
 Verified on a T3 Gemstone O1 with Ubuntu 22.04 and kernel 6.12.24-ti
