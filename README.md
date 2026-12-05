@@ -174,6 +174,12 @@ The stock plugin is kept and can be restored with `--restore`. Run
 `build.sh` again after installing a package with a new plugin patch;
 `camera-isp-sdk doctor` says when.
 
+To update a board that already has a package, extract the new one over `/`
+the same way (back up `/opt/imaging/<sensor>` first if you changed it) and
+check that the tool is new, for example `camera-isp-sdk pipeline --help`
+lists `--sink stream`. The sensor drivers under `/lib/modules/.../updates/`
+are only replaced when the package carries them.
+
 #### 6. Install the drivers that are not in the image.
 
 Drivers built in step 3 (IMX477) are installed by the package under
