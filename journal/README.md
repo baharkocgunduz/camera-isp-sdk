@@ -6,4 +6,4 @@ eksik bulundu ve repoda ne düzeltildi.
 
 | Tarih | Konu |
 |-------|------|
-| [2026-12-05](2026-12-05-imx477-gemstone-o1.md) | Raspberry Pi HQ Camera (IMX477): kart kontrolü, sürücü eksikliği, sürücü derleme |
+| [2026-12-05](2026-12-05-imx477-gemstone-o1.md) | Raspberry Pi HQ Camera (IMX477): sıfırdan kurulum, sürücü derleme, ISP, canlı görüntü |
