@@ -91,11 +91,13 @@ Measured on hardware, indoors under mixed light:
 
 - **White balance is usable.** With `sink_0::ae-mode=2 sink_0::awb-mode=2` and
   the exposure set by hand, colours are not obviously wrong.
-- **The tone curve is the weak point.** The output histogram clips at neither
-  end (0.00% at 0 and at 255) but its median is 20/255. Applying 2.2 gamma to
-  the output afterwards gives a correct-looking image, so the curve wants to
-  be applied inside the ISP, on the 12-bit data.
-- **AE converges, but dark.** It reaches the mode's maximum exposure and about
+- **Gamma (fixed 2026-12-05).** The first `lut_viss_fcc_gamma.txt` was a
+  linear ramp, so VISS applied no tone curve and the output median was
+  20/255. It is now TI's gamma LUT, the same as `imx230` and `ov5647`; on the
+  board the live image is clearly brighter and looks right. Boards that
+  installed an older package need the new `dcc_viss.bin`
+  (`task dcc SENSORS=imx477`, then copy it to `/opt/imaging/imx477/linear/`).
+- **AE converges, but dark** (measured before the gamma fix). It reaches the mode's maximum exposure and about
   3x analogue gain and still sits roughly 0.8 EV below a hand-set exposure.
   `target-brightness=45` is about 18% grey, so this may be intended.
 - **AE and AWB together collapse.** Either one alone behaves reasonably; with
