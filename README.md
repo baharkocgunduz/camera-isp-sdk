@@ -59,7 +59,7 @@ for where each piece plugs into TI's stack.
 |----|--------|---------------|--------------|------------|--------|
 | `imx219` | Raspberry Pi Camera v2 | `imx219` | 1920x1080@30 RAW10 | TI's, already on the image | supported |
 | `imx230` | Arducam Pivariety IMX230 | `arducam-pivariety`| 1920x1080@30 RAW10 | imx230-dcc-profile + TI gamma, black level 64; colour not tuned | supported |
-| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped, not tuned | experimental |
+| `imx477` | Raspberry Pi HQ Camera | [`sensors/imx477/driver`](sensors/imx477/driver) | 1920x1080@50 RAW12 | bootstrapped from IMX390/imx230 + TI gamma, black level 256 | supported |
 | `imx708` | Raspberry Pi Camera Module 3 | [`sensors/imx708/driver`](sensors/imx708/driver) | 1536x864@60 RAW10 | bootstrapped from imx230; colour matrix from the Raspberry Pi tuning, gamma tuned, AWB imx230's | supported |
 | `ov5647` | Raspberry Pi Camera v1.3 | `kernel-module-ov5647-6.12.24-ti` | 1920x1080@30 RAW10 | bootstrapped from imx230, black level 16; colour not tuned | supported |
 
@@ -255,8 +255,15 @@ Run on a board (T3 Gemstone O1, Edge AI 11.0):
   needs BGGR phases with the RGGB the driver reports (`[dcc] cfa`), checked
   with red and blue objects; the sensor's test patterns mislead here. See
   [sensors/imx708/README.md](sensors/imx708/README.md). (2026-12-01)
-
-Not yet run on a board: IMX477, which stays *experimental*.
+- IMX477 on CSI0: driver probe, `setup`, RAW capture and `tiovxisp` at
+  50.12 fps with no dropped frames, after raising the XCLR delay to 500 ms.
+  See [sensors/imx477/README.md](sensors/imx477/README.md). (2026-11-16)
+- IMX477 again from a stock T3 image (6.12.24-ti): driver built against
+  t3gemstone/linux `53c028f880` and installed under `updates/`, `doctor`
+  clean, ISP photo and H.264 recording at 50 fps with no drops after
+  start-up. The gamma LUT was a linear ramp and is now TI's curve; the image
+  is no longer dark. AE with AWB not re-checked after the gamma fix. See
+  [sensors/imx477/README.md](sensors/imx477/README.md). (2026-12-05)
 
 ## Limitations
 
